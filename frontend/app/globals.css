@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  background: #f2eadf;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(35, 57, 89, 0.16), transparent 30%),
+    radial-gradient(circle at 80% 20%, rgba(136, 52, 78, 0.14), transparent 26%),
+    linear-gradient(180deg, #f7f0e5 0%, #efe5d7 100%);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+::selection {
+  background: rgba(35, 57, 89, 0.18);
+  color: #172433;
+}
+
+.persona-card {
+  perspective: 1200px;
+}
+
+.persona-card-scene {
+  transform-style: preserve-3d;
+}
+
+.persona-card:hover .persona-card-scene,
+.persona-card:focus-visible .persona-card-scene {
+  transform: rotateY(180deg);
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .persona-card,
+  .persona-card * {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  .persona-card:hover .persona-card-scene,
+  .persona-card:focus-visible .persona-card-scene {
+    transform: none;
+  }
+}
