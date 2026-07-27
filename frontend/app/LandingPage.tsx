@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const exchangeLines = [
 	{
 		speaker: "You",
@@ -168,12 +170,12 @@ export default function LandingPage() {
 							</div>
 
 							<div className="flex flex-col gap-3 sm:flex-row">
-								<a
-									href="#stage"
+								<Link
+									href="/debate"
 									className="inline-flex h-12 items-center justify-center rounded-full bg-[#172433] px-6 text-sm font-semibold text-[#f8f1e6] transition hover:bg-[#22364d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d4d68] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f2eadf]"
 								>
 									Enter the arena
-								</a>
+								</Link>
 								<a
 									href="#opponents"
 									className="inline-flex h-12 items-center justify-center rounded-full border border-[#203243]/15 bg-white/75 px-6 text-sm font-semibold text-[#213041] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d4d68] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f2eadf]"

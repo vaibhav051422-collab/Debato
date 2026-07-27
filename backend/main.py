@@ -1,18 +1,17 @@
 # backend/main.py
 import os
 from dotenv import load_dotenv
+
+load_dotenv()  # must run before importing chain — chain.py reads env vars at import time
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from chain import build_debate_chain, reset_session
-
-load_dotenv()
+from chain import run_debate_turn, reset_session
 
 app = FastAPI(title="Voice Debate API")
 
-# Allow the Next.js dev server (and your deployed frontend) to call this.
-# Tighten allow_origins to your real frontend URL(s) before shipping.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -38,9 +37,8 @@ class ResetRequest(BaseModel):
 @app.post("/debate")
 def debate_turn(req: DebateRequest):
     try:
-        chain = build_debate_chain(req.personaId, req.topic, req.sessionId)
-        result = chain.invoke({"input": req.input})
-        return {"reply": result["response"], "persona": req.personaId}
+        reply = run_debate_turn(req.personaId, req.topic, req.sessionId, req.input)
+        return {"reply": reply, "persona": req.personaId}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
