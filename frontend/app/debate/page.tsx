@@ -64,9 +64,13 @@ export default function DebatePage() {
           setTranscript((t) => [...t, { role: "persona", text: reply }]);
           setBusy(false);
           speak(reply);
-        } catch (e: any) {
+        } catch (error: unknown) {
           setBusy(false);
-          setError(e.name === "AbortError" ? "Response timed out — try again." : e.message);
+          if (error instanceof Error) {
+            setError(error.name === "AbortError" ? "Response timed out — try again." : error.message);
+          } else {
+            setError("Request failed");
+          }
         }
       })
       .catch((e: Error) => setError(e.message));
@@ -210,7 +214,7 @@ export default function DebatePage() {
 
         {isListening && liveTranscript && (
           <p className="max-w-lg text-center text-sm text-[#B8860B] italic">
-            "{liveTranscript}"
+            &quot;{liveTranscript}&quot;
           </p>
         )}
 

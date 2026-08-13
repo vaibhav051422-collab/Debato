@@ -1,12 +1,9 @@
-// lib/personas.ts
-// Define your debate personas here. Keep to fictional archetypes or
-// long-deceased historical figures — avoid living public figures, since
-// putting words + a face on a real person raises consent/legal issues.
+
 
 export interface Persona {
   id: string;
   name: string;
-  systemBio: string; // personality/stance seed for the LLM
+  systemBio: string; 
   images: {
     idle: string;    
     talking: string; 

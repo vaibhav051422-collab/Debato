@@ -252,8 +252,8 @@ export default function LandingPage() {
 								</div>
 
 								<div className="mt-4 grid gap-3 border-t border-[#203243]/10 pt-4 sm:grid-cols-3">
-									{exchangeLines.map((line) => (
-										<div key={line.speaker} className="rounded-[1.1rem] border border-[#203243]/10 bg-white/75 p-3">
+									{exchangeLines.map((line, index) => (
+										<div key={`${line.speaker}-${index}`} className="rounded-[1.1rem] border border-[#203243]/10 bg-white/75 p-3">
 											<p className="text-[0.68rem] font-semibold uppercase tracking-[0.32em] text-[#788592]">{line.speaker}</p>
 											<p className="mt-2 text-sm leading-6 text-[#314252]">{line.text}</p>
 										</div>

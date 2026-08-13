@@ -1,4 +1,3 @@
-# backend/chain.py
 import os
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder

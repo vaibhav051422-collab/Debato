@@ -1,4 +1,4 @@
-// lib/useCamera.ts
+
 "use client";
 
 import { useRef, useState, useCallback, useEffect } from "react";
@@ -19,7 +19,7 @@ export function useCamera() {
       }
       setActive(true);
       setError(null);
-    } catch (e: any) {
+    } catch {
       setError("Camera access denied or unavailable.");
       setActive(false);
     }

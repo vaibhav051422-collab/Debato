@@ -1,25 +1,61 @@
-// lib/useVoice.ts
 "use client";
 
 import { useRef, useCallback, useState } from "react";
+import { getSpeechRecognitionErrorMessage } from "./speechErrors";
 
-type SpeechRecognitionType = any;
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+}
+
+interface SpeechRecognitionResultLike {
+  isFinal: boolean;
+  length: number;
+  [index: number]: SpeechRecognitionAlternativeLike;
+}
+
+interface SpeechRecognitionEventLike {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
+interface SpeechRecognitionErrorEventLike {
+  error: string;
+}
+
+interface SpeechRecognitionLike {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onstart: (() => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+type SpeechRecognitionWindow = Window &
+  typeof globalThis & {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  };
 
 export function useVoice() {
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [liveTranscript, setLiveTranscript] = useState(""); // interim text, for on-screen feedback
-  const recognitionRef = useRef<SpeechRecognitionType | null>(null);
+  const [liveTranscript, setLiveTranscript] = useState("");
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const finalTranscriptRef = useRef("");
   const resolveRef = useRef<((text: string) => void) | null>(null);
+  const settledRef = useRef(false);
 
-  // Starts listening and returns a promise that resolves once the user
-  // manually stops (via stopListening()) — not on browser silence-detection.
   const listen = useCallback((): Promise<string> => {
     return new Promise((resolve, reject) => {
       const SpeechRecognition =
-        (window as any).SpeechRecognition ||
-        (window as any).webkitSpeechRecognition;
+        (window as SpeechRecognitionWindow).SpeechRecognition ||
+        (window as SpeechRecognitionWindow).webkitSpeechRecognition;
 
       if (!SpeechRecognition) {
         reject(new Error("SpeechRecognition not supported in this browser. Try Chrome."));
@@ -34,19 +70,22 @@ export function useVoice() {
       finalTranscriptRef.current = "";
       setLiveTranscript("");
       resolveRef.current = resolve;
+      settledRef.current = false;
 
       recognition.onstart = () => setIsListening(true);
 
-      recognition.onerror = (e: any) => {
+      recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
+        if (settledRef.current) return;
+        settledRef.current = true;
         setIsListening(false);
-        reject(new Error(`Speech recognition error: ${e.error}`));
+        reject(new Error(getSpeechRecognitionErrorMessage(event)));
       };
 
-      recognition.onresult = (e: any) => {
+      recognition.onresult = (event: SpeechRecognitionEventLike) => {
         let interim = "";
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const chunk = e.results[i][0].transcript;
-          if (e.results[i].isFinal) {
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const chunk = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
             finalTranscriptRef.current += chunk + " ";
           } else {
             interim += chunk;
@@ -56,15 +95,23 @@ export function useVoice() {
       };
 
       recognition.onend = () => {
+        if (settledRef.current) return;
+        settledRef.current = true;
         setIsListening(false);
-        // onend fires both on manual stop() and (rarely) on its own —
-        // resolve with whatever we've captured so far either way.
+
         const text = finalTranscriptRef.current.trim();
         resolveRef.current?.(text);
         resolveRef.current = null;
       };
 
-      recognition.start();
+      try {
+        recognition.start();
+      } catch {
+        if (settledRef.current) return;
+        settledRef.current = true;
+        setIsListening(false);
+        reject(new Error(getSpeechRecognitionErrorMessage({ error: "network" })));
+      }
     });
   }, []);
 

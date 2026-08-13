@@ -1,8 +1,7 @@
-# backend/main.py
 import os
 from dotenv import load_dotenv
 
-load_dotenv()  # must run before importing chain — chain.py reads env vars at import time
+load_dotenv()  
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
